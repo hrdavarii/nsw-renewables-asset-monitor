@@ -1,5 +1,7 @@
 # Data source and credit
 
+The MIT licence in `LICENSE` covers the code only. The data in `data/processed/` is derived from AEMO material, as described below.
+
 The input data comes from the **Australian Energy Market Operator (AEMO)**, MMSDM monthly archive on NEMWeb:
 https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/
 
