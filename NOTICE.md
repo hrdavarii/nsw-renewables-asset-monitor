@@ -20,4 +20,4 @@ Farm coordinates: the station list published in the **OpenElectricity** reposito
 
 ## Third-party code
 
-The web page (`docs/index.html`) includes the d3 library (version 7.9.0, ISC licence, Copyright Mike Bostock). See `dashboard/d3-LICENSE.txt`.
+The web page (`docs/index.html`) includes the d3 library (version 7.9.2, ISC licence, Copyright Mike Bostock). See `dashboard/d3-LICENSE.txt`.
