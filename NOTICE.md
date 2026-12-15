@@ -17,3 +17,7 @@ Farm coordinates: the station list published in the **OpenElectricity** reposito
 `data/processed/evidence.json` lists public news and analyst reports with links. Their content belongs to their publishers.
 
 `data/processed/actions.json` contains **proposed** actions written from the analysis. They are not real actions at any site.
+
+## Third-party code
+
+The web page (`docs/index.html`) includes the d3 library (version 7.9.0, ISC licence, Copyright Mike Bostock). See `dashboard/d3-LICENSE.txt`.

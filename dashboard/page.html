@@ -1,0 +1,514 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.rm{font-family:var(--font-anthropic-sans);color:var(--color-fg);display:flex;flex-direction:column;gap:var(--cds-gap-xl)}
+.rm h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.rm h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.rm h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0}
+.rm-sub,.rm-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);margin:var(--cds-gap-xs) 0 0}
+.rm-take{font-size:var(--cds-font-size-body);margin:var(--cds-gap-md) 0 0;max-width:62rem;line-height:1.5}
+.rm-take b,.rm-num{font-variant-numeric:tabular-nums}
+.rm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
+.rm-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.rm-kpi .rm-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2;margin-top:var(--cds-gap-xs)}
+.rm-kpi .rm-lbl{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rm-kpi.red .rm-big{color:var(--color-bad)}.rm-kpi.amber .rm-big{color:var(--color-warn)}
+.rm-reports{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.rm-rep{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.rm-rep header{display:flex;justify-content:space-between;align-items:baseline;gap:var(--cds-gap-sm);flex-wrap:wrap}
+.rm-chip{font-size:var(--cds-font-size-caption);font-weight:var(--cds-font-weight-medium);padding:2px 8px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.rm-chip.red{color:var(--color-bad)}.rm-chip.amber{color:var(--color-warn)}.rm-chip.green{color:var(--color-ok)}.rm-chip.grey{color:var(--color-fg-muted)}
+.rm-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--cds-gap-sm);border-top:1px solid var(--color-border-line);border-bottom:1px solid var(--color-border-line);padding:var(--cds-pad-sm) 0}
+.rm-facts div{display:flex;flex-direction:column;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rm-facts b{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.rm-rep p{margin:0;font-size:var(--cds-font-size-body);line-height:1.45}
+.rm-rep .rm-k{display:block;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.rm-rep ul{margin:0;padding-left:1.1rem;font-size:var(--cds-font-size-body);line-height:1.45}
+.rm-chart{position:relative;min-height:320px;width:100%}
+.rm-chart svg{display:block;overflow:visible}
+.rm-chart text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.rm-chart .tick line{stroke:var(--cds-chart-grid)}.rm-chart .domain{stroke:var(--cds-chart-axis)}
+.rm-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:var(--cds-pad-sm);font-size:var(--cds-font-size-caption);line-height:1.4;max-width:240px;z-index:2}
+.rm-legend{display:flex;gap:var(--cds-gap-md);flex-wrap:wrap;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin:var(--cds-gap-xs) 0 var(--cds-gap-sm)}
+.rm-legend span{display:inline-flex;align-items:center;gap:6px}
+.rm-sw{display:inline-block;width:10px;height:10px;border-radius:50%}
+.rm-sw.red{background:var(--color-bad)}.rm-sw.amber{background:var(--color-warn)}.rm-sw.green{background:var(--color-ok)}
+.rm-row{display:flex;gap:var(--cds-gap-md);align-items:center;flex-wrap:wrap;margin-bottom:var(--cds-gap-sm)}
+.rm-tablewrap{overflow-x:auto}
+.rm-table{width:100%;border-collapse:collapse;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.rm-table th{text-align:left;font-weight:var(--cds-font-weight-medium);color:var(--color-fg-muted);padding:6px 8px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.rm-table td{padding:6px 8px;border-bottom:1px solid var(--color-border-line)}
+.rm-table .n{text-align:right}
+.rm details{font-size:var(--cds-font-size-body);line-height:1.5}
+.rm details summary{cursor:pointer;font-weight:var(--cds-font-weight-medium)}
+.rm details li{margin-bottom:4px}
+.rm-nav{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm) var(--cds-gap-md);font-size:var(--cds-font-size-caption)}
+.rm-nav a{color:var(--color-fg-muted)}
+.rm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:var(--cds-gap-md)}
+.rm-risk-wrap{display:flex;align-items:stretch;gap:var(--cds-gap-xs);margin-top:var(--cds-gap-sm)}
+.rm-risk-ylab{writing-mode:vertical-rl;transform:rotate(180deg);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);text-align:center}
+.rm-risk-host{flex:1;min-height:260px}
+.rm-risk{display:grid;grid-template-columns:24px repeat(5,1fr);gap:3px}
+.rm-risk-ax{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);display:flex;align-items:center;justify-content:center;min-height:20px}
+.rm-risk-cell{min-height:52px;border-radius:4px;padding:4px;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;position:relative}
+.rm-risk-cell::before{content:"";position:absolute;inset:0;border-radius:4px;opacity:.16;z-index:0}
+.rm-risk-cell.hi::before{background:var(--color-bad)}.rm-risk-cell.md::before{background:var(--color-warn)}.rm-risk-cell.lo::before{background:var(--color-ok)}
+.rm-risk-name,.rm-risk-count{position:relative;z-index:1;font-size:11px;line-height:1.3;background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:3px;padding:1px 4px}
+.rm-risk-count{border:none;background:none;color:var(--color-fg-muted)}
+.rm-calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:var(--cds-gap-md);align-items:start}
+.rm-calc-in{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.rm-calc-in label{display:flex;flex-direction:column;gap:4px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.rm-calc-in b{font-size:var(--cds-font-size-heading);color:var(--color-fg);font-variant-numeric:tabular-nums}
+.rm-calc-in input{font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background:var(--color-bg);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 8px;max-width:220px}
+.rm-calc-out{display:flex;flex-direction:column;gap:var(--cds-gap-sm)}
+.rm-calc-line{display:flex;justify-content:space-between;gap:var(--cds-gap-md);border-bottom:1px solid var(--color-border-line);padding-bottom:6px;font-size:var(--cds-font-size-body)}
+.rm-calc-line b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rm-ramp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:var(--cds-gap-md);margin-top:var(--cds-gap-sm)}
+.rm-chart-sm{position:relative;min-height:150px;width:100%}
+.rm-chart-sm svg{display:block;overflow:visible}
+.rm-chart-sm text{font-size:var(--cds-font-size-caption);fill:var(--cds-text-secondary)}
+.rm-chart-sm .tick line{stroke:var(--cds-chart-grid)}.rm-chart-sm .domain{stroke:var(--cds-chart-axis)}
+.rm-table td a{color:inherit}
+</style>
+
+<div class="rm">
+<header id="top">
+<h1>NSW Renewables Asset Performance Monitor</h1>
+<p class="rm-sub"><span data-draw="fv" class="dash-skeleton" data-source="summary" data-field="farms" data-row="0" data-fmt="n">—</span> NSW solar and wind farms · Nov 2025 – Oct 2026 · built from public AEMO market data · by Hamid Davari</p>
+<p class="rm-take" id="takeaway"><b data-draw="fv" class="dash-skeleton" data-source="summary" data-field="red" data-row="0" data-fmt="n">—</b> farms need action now and <b data-draw="fv" class="dash-skeleton" data-source="summary" data-field="amber" data-row="0" data-fmt="n">—</b> need watching. The Red farms lost an estimated <b data-draw="fv" class="dash-skeleton" data-source="summary" data-field="red_shortfall_mwh" data-row="0" data-fmt="mwh">—</b> of output in Aug–Oct 2026, worth about <b data-draw="fv" class="dash-skeleton" data-source="summary" data-field="red_shortfall_aud" data-row="0" data-fmt="aud">—</b> at spot prices. Separately, <b data-draw="fv" class="dash-skeleton" data-source="summary" data-field="grid_limited" data-row="0" data-fmt="n">—</b> farms lose 20% or more of their possible output to grid limits, which is a network problem, not a maintenance one. After allowing for each site's actual sunshine and wind, <b data-draw="fv" class="dash-skeleton" data-source="wxsum" data-field="red_confirmed" data-row="0" data-fmt="n">—</b> of the Red farms still look clearly weak.</p>
+</header>
+
+<nav class="rm-nav" id="contents" aria-label="Sections"><a href="#targets">Targets</a><a href="#losses-card">Energy breakdown</a><a href="#reports">Farm reports</a><a href="#risk-card">Risk</a><a href="#contractor-card">Contractors</a><a href="#repair-card">Repair calculator</a><a href="#matrix-card">Equipment or grid</a><a href="#weather-card">Weather check</a><a href="#trend-card">Trends</a><a href="#ramp-card">New assets</a><a href="#actions">Actions</a><a href="#evidence-sec">Evidence</a><a href="#all-farms">All farms</a><a href="#iso-map">ISO 55001</a></nav>
+
+<section class="rm-kpis" id="kpis">
+<div class="rm-card rm-kpi red" id="kpi-red" data-embeddable><div class="rm-lbl">Red: act now</div><div class="rm-big dash-skeleton" data-draw="fv" data-source="summary" data-field="red" data-row="0" data-fmt="n">—</div><div class="rm-lbl">farms, Aug–Oct 2026</div></div>
+<div class="rm-card rm-kpi amber" id="kpi-amber" data-embeddable><div class="rm-lbl">Amber: watch</div><div class="rm-big dash-skeleton" data-draw="fv" data-source="summary" data-field="amber" data-row="0" data-fmt="n">—</div><div class="rm-lbl">farms, Aug–Oct 2026</div></div>
+<div class="rm-card rm-kpi" id="kpi-grid" data-embeddable><div class="rm-lbl">Grid-limited</div><div class="rm-big dash-skeleton" data-draw="fv" data-source="summary" data-field="grid_limited" data-row="0" data-fmt="n">—</div><div class="rm-lbl">farms losing ≥20% to curtailment, 12 months</div></div>
+<div class="rm-card rm-kpi" id="kpi-loss" data-embeddable><div class="rm-lbl">Est. lost value at Red farms</div><div class="rm-big dash-skeleton" data-draw="fv" data-source="summary" data-field="red_shortfall_aud" data-row="0" data-fmt="aud">—</div><div class="rm-lbl">Aug–Oct 2026, at NSW spot prices</div></div>
+</section>
+
+<div class="rm-two">
+<section class="rm-card" id="targets" data-embeddable>
+<h2>Portfolio vs targets</h2>
+<p class="rm-note">Example targets that an owner would set in its asset management plan (ISO 55001:2024, clause 6.2). They are examples, not contract terms.</p>
+<div class="rm-tablewrap" style="margin-top:var(--cds-gap-sm)">
+<table class="rm-table" id="target-table">
+<thead><tr><th>Objective</th><th class="n">Target</th><th class="n">Farms meeting it</th></tr></thead>
+<tbody>
+<tr><td>Output vs peers, Aug–Oct</td><td class="n">at least <span data-draw="tgt" data-k="peer">—</span></td><td class="n"><b data-draw="fv" class="dash-skeleton" data-source="targets" data-field="output_ok" data-row="0" data-fmt="n">—</b> of <span data-draw="fv" class="dash-skeleton" data-source="targets" data-field="rated" data-row="0" data-fmt="n">—</span></td></tr>
+<tr><td>Lost to grid limits, 12 months</td><td class="n">under <span data-draw="tgt" data-k="grid">—</span></td><td class="n"><b data-draw="fv" class="dash-skeleton" data-source="targets" data-field="grid_ok" data-row="0" data-fmt="n">—</b> of <span data-draw="fv" class="dash-skeleton" data-source="targets" data-field="rated" data-row="0" data-fmt="n">—</span></td></tr>
+<tr><td>Equipment reported available, 12 months</td><td class="n">at least <span data-draw="tgt" data-k="Wind">—</span></td><td class="n"><b data-draw="fv" class="dash-skeleton" data-source="targets" data-field="avail_ok" data-row="0" data-fmt="n">—</b> of <span data-draw="fv" class="dash-skeleton" data-source="targets" data-field="reporting" data-row="0" data-fmt="n">—</span></td></tr>
+<tr><td>Farms at Red status</td><td class="n">none</td><td class="n"><b data-draw="fv" class="dash-skeleton" data-source="targets" data-field="red" data-row="0" data-fmt="n">—</b></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section class="rm-card" id="losses-card" data-embeddable>
+<h2>Where the energy went, 12 months</h2>
+<p class="rm-take" style="margin-top:0">Across <b data-draw="fv" class="dash-skeleton" data-source="losses" data-field="farms" data-row="0" data-fmt="n">—</b> rated farms, <b data-draw="fv" class="dash-skeleton" data-source="losses" data-field="lost_pct" data-row="0" data-fmt="pct1">—</b> of the energy they could have made was not delivered: <b data-draw="fv" class="dash-skeleton" data-source="losses" data-field="grid_pct" data-row="0" data-fmt="pct1">—</b> to grid limits, <b data-draw="fv" class="dash-skeleton" data-source="losses" data-field="below_typical_pct" data-row="0" data-fmt="pct1">—</b> because farms ran below a typical farm (equipment, design or site), and <b data-draw="fv" class="dash-skeleton" data-source="losses" data-field="price_pct" data-row="0" data-fmt="pct1">—</b> when prices were negative.</p>
+<div class="rm-legend"><span><i class="rm-sw" data-i="0"></i>Below typical farm</span><span><i class="rm-sw" data-i="1"></i>Grid limits</span><span><i class="rm-sw" data-i="2"></i>Negative prices</span></div>
+<div class="rm-chart dash-skeleton" data-draw="waterfall" data-source="losses"></div>
+</section>
+</div>
+
+<section id="reports">
+<h2>Farms that need action: October 2026 reports</h2>
+<p class="rm-note">Each report says what the data shows, the most likely cause, and what an asset manager should check first. Causes are likely, not confirmed: the site's own fault records would confirm them.</p>
+<div class="rm-reports" style="margin-top:var(--cds-gap-md)">
+
+<article class="rm-card rm-rep" id="rep-finley" data-embeddable>
+<header><h3>Finley Solar Farm · 133 MW</h3><span class="rm-chip red">Red</span></header>
+<div class="rm-facts"><div>Output vs peers<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="peer_index_recent" data-where="duid=FINLYSF1" data-fmt="idx">—</b>Aug–Oct</div><div>Equipment available<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="equip_avail_recent_pct" data-where="duid=FINLYSF1" data-fmt="pct">—</b>Aug–Oct</div><div>Est. lost value<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="shortfall_aud" data-where="duid=FINLYSF1" data-fmt="aud">—</b>Aug–Oct</div></div>
+<p><span class="rm-k">What happened</span>In December 2025 Finley matched similar farms (<span data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=FINLYSF1&amp;month=2025-12" data-fmt="idx">—</span>). In January 2026 it fell to <span data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=FINLYSF1&amp;month=2026-01" data-fmt="idx">—</span> and has stayed at about half of its peers or less for ten months.</p>
+<p><span class="rm-k">Likely cause</span>A major equipment problem, not the grid. The owner's own reports to AEMO show most inverter capacity unavailable since January, and grid curtailment is low (<span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="grid_curtail_pct" data-where="duid=FINLYSF1" data-fmt="pct">—</span>).</p>
+<div><span class="rm-k">What to check</span><ul><li>Inverter and transformer fault records since January</li><li>Repair plan and spare-part lead times</li><li>Warranty or insurance claim status</li><li>Target date for full return to service</li></ul></div>
+</article>
+
+<article class="rm-card rm-rep" id="rep-silverton" data-embeddable>
+<header><h3>Silverton Wind Farm · 198 MW</h3><span class="rm-chip red">Red</span></header>
+<div class="rm-facts"><div>Output vs peers<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="peer_index_recent" data-where="duid=STWF1" data-fmt="idx">—</b>Aug–Oct</div><div>Turbines available<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="equip_avail_recent_pct" data-where="duid=STWF1" data-fmt="pct">—</b>Aug–Oct</div><div>Est. lost value<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="shortfall_aud" data-where="duid=STWF1" data-fmt="aud">—</b>Aug–Oct</div></div>
+<p><span class="rm-k">What happened</span>Turbine availability has been low all year (<span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="equip_avail_pct" data-where="duid=STWF1" data-fmt="pct">—</span> over 12 months) and is getting worse. In Aug–Oct the whole site stopped <span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="outage_events_recent" data-where="duid=STWF1" data-fmt="n">—</span> times for 3 hours or more, the longest for <span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="longest_recent_h" data-where="duid=STWF1" data-fmt="h">—</span> from 24 October.</p>
+<p><span class="rm-k">Likely cause</span>Two problems: several turbines out of service for long periods, and whole-site stops lasting a day or more. Whole-site stops often point to the site substation or the grid connection.</p>
+<div><span class="rm-k">What to check</span><ul><li>Downtime and fault codes for each turbine</li><li>Major component failures (gearbox, generator, blades) and crane bookings</li><li>Cause of the whole-site stops on 5–6 September and 24–26 October</li><li>Availability guarantee in the service contract</li></ul></div>
+</article>
+
+<article class="rm-card rm-rep" id="rep-beryl" data-embeddable>
+<header><h3>Beryl Solar Farm · 87 MW</h3><span class="rm-chip red">Red</span></header>
+<div class="rm-facts"><div>Output vs peers<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="peer_index_recent" data-where="duid=BERYLSF1" data-fmt="idx">—</b>Aug–Oct</div><div>Equipment available<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="equip_avail_recent_pct" data-where="duid=BERYLSF1" data-fmt="pct">—</b>Aug–Oct</div><div>Est. lost value<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="shortfall_aud" data-where="duid=BERYLSF1" data-fmt="aud">—</b>Aug–Oct</div></div>
+<p><span class="rm-k">What happened</span>Beryl ran in line with its peers from December to August. In September it dropped to <span data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=BERYLSF1&amp;month=2026-09" data-fmt="idx">—</span>, and October only partly recovered (<span data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=BERYLSF1&amp;month=2026-10" data-fmt="idx">—</span>). It also had a very low month in November 2025 (<span data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=BERYLSF1&amp;month=2025-11" data-fmt="idx">—</span>).</p>
+<p><span class="rm-k">Likely cause</span>A new equipment fault from early September. Two bad periods a year apart may mean the same fault coming back.</p>
+<div><span class="rm-k">What to check</span><ul><li>Fault logs from 3 September</li><li>Which inverters or blocks are offline now</li><li>Whether the November 2025 fault was fixed at its root cause</li><li>Repair timeline</li></ul></div>
+</article>
+
+<article class="rm-card rm-rep" id="rep-manildra" data-embeddable>
+<header><h3>Manildra Solar Farm · 46 MW</h3><span class="rm-chip red">Red · grid-limited</span></header>
+<div class="rm-facts"><div>Output vs peers<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="peer_index_recent" data-where="duid=MANSLR1" data-fmt="idx">—</b>Aug–Oct</div><div>Lost to grid limits<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="grid_curtail_pct" data-where="duid=MANSLR1" data-fmt="pct">—</b>12 months</div><div>Curtailed value<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="curtail_value_aud" data-where="duid=MANSLR1" data-fmt="aud">—</b>12 months</div></div>
+<p><span class="rm-k">What happened</span>Manildra loses more of its possible output than any other farm: <span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="grid_curtail_pct" data-where="duid=MANSLR1" data-fmt="pct">—</span> to grid limits and another <span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="price_curtail_pct" data-where="duid=MANSLR1" data-fmt="pct">—</span> when prices were negative. Since August its equipment has also slipped: reported availability is <span data-draw="fv" class="dash-skeleton" data-source="farms" data-field="equip_avail_recent_pct" data-where="duid=MANSLR1" data-fmt="pct">—</span>.</p>
+<p><span class="rm-k">Likely cause</span>Two separate problems: a weak grid connection that limits export, and a newer equipment shortfall.</p>
+<div><span class="rm-k">What to check</span><ul><li>Which network constraints hold Manildra back, and any planned network upgrades</li><li>Which inverters have been reported offline since August</li><li>Whether a battery could store the curtailed energy</li></ul></div>
+</article>
+
+<article class="rm-card rm-rep" id="rep-whiterock-solar" data-embeddable>
+<header><h3>White Rock Solar Farm · 20 MW</h3><span class="rm-chip red">Red</span></header>
+<div class="rm-facts"><div>Output vs peers<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="peer_index_recent" data-where="duid=WRSF1" data-fmt="idx">—</b>Aug–Oct</div><div>Zero-output days<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="outage_events_recent" data-where="duid=WRSF1" data-fmt="n">—</b>Aug–Oct</div><div>Est. lost value<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="shortfall_aud" data-where="duid=WRSF1" data-fmt="aud">—</b>Aug–Oct</div></div>
+<p><span class="rm-k">What happened</span>On many days the farm made almost nothing at midday while other solar farms were running. The owner reports equipment availability only on some days, so that data is patchy.</p>
+<p><span class="rm-k">Likely cause</span>Repeated whole-site trips: an equipment or protection fault. It shares its AEMO registered participant with White Rock Wind Farm, which also had a bad August.</p>
+<div><span class="rm-k">What to check</span><ul><li>Trip records and protection settings</li><li>Inverter fault history</li><li>Whether the solar and wind farms share a substation or connection</li></ul></div>
+</article>
+
+<article class="rm-card rm-rep" id="rep-whiterock-wind" data-embeddable>
+<header><h3>White Rock Wind Farm · 172 MW</h3><span class="rm-chip amber">Amber · recovering</span></header>
+<div class="rm-facts"><div>August vs peers<b data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=WRWF1&amp;month=2026-08" data-fmt="idx">—</b>month</div><div>Turbines available<b data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="equip_avail_pct" data-where="duid=WRWF1&amp;month=2026-08" data-fmt="pct">—</b>August</div><div>Longest stop<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="longest_recent_h" data-where="duid=WRWF1" data-fmt="h">—</b>from 10 Aug</div></div>
+<p><span class="rm-k">What happened</span>In August the whole site stopped for more than two days from 10 August, then had several more long stops that month. September and October were back near normal.</p>
+<p><span class="rm-k">Likely cause</span>A major site event in August, possibly at the substation or connection, plus turbines out of service.</p>
+<div><span class="rm-k">What to check</span><ul><li>Incident report for 10–18 August</li><li>Any link to the White Rock Solar Farm trips</li><li>Turbines still out of service or running at reduced output</li></ul></div>
+</article>
+
+<article class="rm-card rm-rep" id="rep-flyers" data-embeddable>
+<header><h3>Flyers Creek Wind Farm · 140 MW</h3><span class="rm-chip amber">Amber · recovering</span></header>
+<div class="rm-facts"><div>Output vs peers<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="peer_index_12m" data-where="duid=FLYCRKWF" data-fmt="idx">—</b>12 months</div><div>Turbines available<b data-draw="fv" class="dash-skeleton" data-source="farms" data-field="equip_avail_pct" data-where="duid=FLYCRKWF" data-fmt="pct">—</b>12 months</div><div>October vs peers<b data-draw="fv" class="dash-skeleton" data-source="monthly" data-field="peer_index" data-where="duid=FLYCRKWF&amp;month=2026-10" data-fmt="idx">—</b>month</div></div>
+<p><span class="rm-k">What happened</span>Output stayed below its peers for most of the year, with about one in three turbines reported unavailable on average. October was back to normal.</p>
+<p><span class="rm-k">Likely cause</span>Several turbines out of service for long periods, now mostly back.</p>
+<div><span class="rm-k">What to check</span><ul><li>Confirm all turbines are back and the repairs are lasting</li><li>Root cause of the repeated failures</li><li>Availability guarantee in the service contract</li></ul></div>
+</article>
+
+</div>
+</section>
+
+<div class="rm-two">
+<section class="rm-card" id="risk-card" data-embeddable>
+<h2>Risk matrix</h2>
+<p class="rm-note">Likelihood (across): how many of the last 6 months the farm ran below 80 vs peers. Consequence (up): the yearly value of its current gap. Score = likelihood × consequence; farms scoring 8 or more are named. (S) solar, (W) wind. ISO 55001:2024, clause 6.1.</p>
+<div class="rm-risk-wrap"><div class="rm-risk-ylab">Consequence</div><div class="rm-risk-host dash-skeleton" data-draw="riskgrid" data-source="farms"></div></div>
+<p class="rm-note" style="text-align:center">Likelihood</p>
+</section>
+
+<section class="rm-card" id="contractor-card" data-embeddable>
+<h2>O&amp;M contractor scorecard</h2>
+<p class="rm-note">Share of inverters or turbines the owner reported as available over 12 months, against an example KPI of <span data-draw="tgt" data-k="Wind">—</span> (black tick). Farms that reported on 90 days or more. This counts all unavailable equipment, planned work included, so it reads lower than contract availability. ISO 55001:2024, clause 8.3.</p>
+<div class="rm-chart dash-skeleton" data-draw="availbars" data-source="farms"></div>
+</section>
+</div>
+
+<section class="rm-card" id="repair-card" data-embeddable>
+<h2>Repair now or wait? Lost-revenue calculator</h2>
+<p class="rm-note">Uses each farm's average lost value per month in Aug–Oct 2026, at spot prices. Enter a repair cost estimate to see how fast the repair pays back. ISO 55001:2024, clause 4.5 (decision-making).</p>
+<div class="rm-row" style="margin-top:var(--cds-gap-sm)"><select class="dash-select" data-draw="calcpick" aria-label="Farm" data-source="farms"></select></div>
+<div class="rm-calc">
+<div class="rm-calc-in">
+<label>Lost value per month<b data-draw="calcmonth" class="dash-skeleton" data-source="farms" data-field="lost_value_per_month_recent" data-where="duid=FINLYSF1">—</b></label>
+<label for="rm-cost">Repair cost estimate (AUD)<input id="rm-cost" type="number" min="0" step="100000" value="3000000"></label>
+<label for="rm-months">Months to complete the repair<input id="rm-months" type="number" min="0" step="1" value="3"></label>
+</div>
+<div class="rm-calc-out" data-draw="calcout" data-source="farms"></div>
+</div>
+<p class="rm-note">The starting repair cost and time are example inputs, not real quotes. Spot prices leave out contract prices and green certificates.</p>
+</section>
+
+<section class="rm-card" id="matrix-card" data-embeddable>
+<h2>Equipment or grid? Where each farm loses energy</h2>
+<p class="rm-note">Left means the farm could produce less than similar farms (equipment, design or site). Up means more of its output is held back by the grid. 12 months to October 2026. Dot size shows capacity. Farms with limited data are left out.</p>
+<div class="rm-legend"><span><i class="rm-sw red"></i>Red</span><span><i class="rm-sw amber"></i>Amber</span><span><i class="rm-sw green"></i>Green</span></div>
+<div class="rm-chart dash-skeleton" data-draw="matrix" data-source="farms"></div>
+</section>
+
+<section class="rm-card" id="weather-card" data-embeddable>
+<h2>Weather check: is it the farm, or the weather?</h2>
+<p class="rm-take" style="margin-top:0">A farm can score low against its peers just because it had less sun or wind. So each Red and Amber farm is checked again with weather taken out. <b data-draw="fv" class="dash-skeleton" data-source="wxsum" data-field="red_confirmed" data-row="0" data-fmt="n">—</b> of <b data-draw="fv" class="dash-skeleton" data-source="wxsum" data-field="red" data-row="0" data-fmt="n">—</b> Red farms are confirmed. Of <b data-draw="fv" class="dash-skeleton" data-source="wxsum" data-field="amber" data-row="0" data-fmt="n">—</b> Amber farms, <b data-draw="fv" class="dash-skeleton" data-source="wxsum" data-field="amber_confirmed" data-row="0" data-fmt="n">—</b> are confirmed and <b data-draw="fv" class="dash-skeleton" data-source="wxsum" data-field="amber_not" data-row="0" data-fmt="n">—</b> look normal once weather and site are allowed for.</p>
+<p class="rm-note">Weather-adjusted output compares each farm with its own normal output for the sunshine or wind it actually had, hour by hour (modelled weather at the site). 100 = a typical farm of the same type. Confirmed: under 85. Partly: 85 to 94. Not confirmed: 95 or more. ISO 55001:2024, clause 7.6.</p>
+<div class="rm-tablewrap" style="margin-top:var(--cds-gap-sm)">
+<table class="rm-table" id="wx-table" data-source="farms" data-row-key="duid">
+<thead><tr><th data-field="station">Farm</th><th data-field="status">Status</th><th data-field="peer_index_recent" class="n">Output vs peers, Aug–Oct</th><th data-field="wx_index_recent" class="n">Weather-adjusted, Aug–Oct</th><th data-field="wx_index_12m" class="n">Weather-adjusted, 12 mo</th><th data-field="weather_check">Weather check</th><th data-field="location_source">Site location</th></tr></thead>
+<tbody data-draw="wxtable"></tbody>
+</table>
+</div>
+<p class="rm-note">Site location "town" means the farm was placed at its nearest town, so its weather is approximate.</p>
+</section>
+
+<section class="rm-card" id="trend-card" data-embeddable>
+<h2>Monthly trend: <span data-draw="trendname">—</span></h2>
+<div class="rm-row"><select class="dash-select" data-draw="farmpick" aria-label="Farm" data-source="farms"></select></div>
+<div class="rm-legend"><span><i class="rm-sw" data-i="0"></i>Output vs peers (100 = typical farm)</span><span><i class="rm-sw" data-i="1"></i>Equipment reported available (%)</span><span><i class="rm-sw" data-i="2"></i>Weather-adjusted output (100 = typical farm)</span></div>
+<div class="rm-chart dash-skeleton" data-draw="trend" data-source="monthly"></div>
+<p class="rm-note">Gaps in the equipment line are days the owner did not report availability to AEMO.</p>
+</section>
+
+<section class="rm-card" id="ramp-card" data-embeddable>
+<h2>New assets: ramp-up after connection</h2>
+<p class="rm-note">Output vs peers for the newest farms, month by month (100 = typical farm). This is how an owner tracks a new or acquired asset until it performs like the rest of the portfolio.</p>
+<div class="rm-ramp">
+<div><h3>Quorn Park Solar Hybrid</h3><div class="rm-chart-sm dash-skeleton" data-draw="ramp" data-duid="QPSFB1" data-source="monthly"></div></div>
+<div><h3>Mulwala Solar Farm</h3><div class="rm-chart-sm dash-skeleton" data-draw="ramp" data-duid="MULWASF1" data-source="monthly"></div></div>
+<div><h3>Glenellen Solar Farm</h3><div class="rm-chart-sm dash-skeleton" data-draw="ramp" data-duid="GESF1" data-source="monthly"></div></div>
+</div>
+</section>
+
+<section id="actions">
+<h2>Action register</h2>
+<p class="rm-note">Proposed actions for the Red farms, each linked to an ISO 55001:2024 clause. These are suggestions from the analysis, not real actions at the sites.</p>
+<div class="rm-tablewrap" style="margin-top:var(--cds-gap-sm)">
+<table class="rm-table" id="action-table" data-source="actions" data-row-key="id">
+<thead><tr><th data-field="id">ID</th><th data-field="station">Farm</th><th data-field="action">Action</th><th data-field="iso_clause">ISO 55001</th><th data-field="priority">Priority</th><th data-field="owner">Owner</th><th data-field="due_in_days" class="n">Due in</th><th data-field="status">Status</th></tr></thead>
+<tbody data-draw="acts"></tbody>
+</table>
+</div>
+</section>
+
+<section id="evidence-sec">
+<h2>Outside evidence</h2>
+<p class="rm-note">Public reports checked against the findings. Strong and Good rows support a finding; Context rows only describe a farm's history. Findings without a row here rest on the AEMO data alone.</p>
+<div class="rm-tablewrap" style="margin-top:var(--cds-gap-sm)">
+<table class="rm-table" id="evidence-table" data-source="evidence" data-row-key="duid,url">
+<thead><tr><th data-field="station">Farm</th><th data-field="supports">Supports</th><th data-field="finding">What the report says</th><th data-field="publisher">Source</th><th data-field="date">Date</th><th data-field="strength">Strength</th></tr></thead>
+<tbody data-draw="evid"></tbody>
+</table>
+</div>
+</section>
+
+<section id="all-farms">
+<h2>All farms</h2>
+<p class="rm-note">Sorted by status, then by output vs peers. Estimated lost value is shown for Red and Amber farms only.</p>
+<div class="rm-tablewrap" style="margin-top:var(--cds-gap-sm)">
+<table class="rm-table" id="farm-table" data-source="farms" data-row-key="duid">
+<thead><tr><th data-field="station">Farm</th><th data-field="fuel">Type</th><th data-field="cap_mw" class="n">MW</th><th data-field="status">Status</th><th data-field="peer_index_recent" class="n">Output vs peers, Aug–Oct</th><th data-field="wx_index_recent" class="n">Weather-adjusted, Aug–Oct</th><th data-field="equip_avail_recent_pct" class="n">Equipment available, Aug–Oct</th><th data-field="grid_curtail_pct" class="n">Lost to grid, 12 mo</th><th data-field="shortfall_aud" class="n">Est. lost value, Aug–Oct</th><th data-field="risk_level">Risk</th><th data-field="data_confidence">Data confidence</th></tr></thead>
+<tbody data-draw="table"></tbody>
+</table>
+</div>
+</section>
+
+<section class="rm-card" id="iso-map" data-embeddable>
+<h2>How this monitor maps to ISO 55001:2024</h2>
+<div class="rm-tablewrap" style="margin-top:var(--cds-gap-sm)">
+<table class="rm-table">
+<thead><tr><th>Clause</th><th>What the monitor does</th></tr></thead>
+<tbody>
+<tr><td>4.5 Asset management decision-making</td><td>Repair-or-wait calculator based on lost revenue</td></tr>
+<tr><td>6.1 Actions to address risks and opportunities</td><td>Risk matrix: likelihood × consequence for every rated farm</td></tr>
+<tr><td>6.2 Asset management objectives</td><td>Portfolio targets for output, grid loss and equipment availability</td></tr>
+<tr><td>7.6 Data and information</td><td>Data confidence for each farm, a weather cross-check of every flagged farm, and outside evidence with links</td></tr>
+<tr><td>8.3 Externally provided services</td><td>O&amp;M contractor scorecard on reported equipment availability</td></tr>
+<tr><td>9.1 Monitoring, measurement, analysis and evaluation</td><td>Red / Amber / Green status, energy breakdown, monthly trends, new-asset ramp-up</td></tr>
+<tr><td>10.2 Nonconformity and corrective action</td><td>Farm reports and the action register</td></tr>
+<tr><td>10.3 Predictive action</td><td>Repeat-fault check (Beryl) and early warning from the monthly trend</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<details id="method">
+<summary>How the numbers are worked out</summary>
+<ul>
+<li><b>Data:</b> AEMO's public monthly archive for Nov 2025 – Oct 2026: 5-minute output of every unit, its available output (UIGF), owner-reported inverter and turbine availability, and NSW spot prices.</li>
+<li><b>Output vs peers:</b> the farm's available output as a share of its capacity, divided by the median of all full-year NSW farms of the same type in the same period. 100 is a typical farm. It mixes equipment, design (for example fixed panels vs trackers) and site, so a low value is a reason to look, not proof of a fault.</li>
+<li><b>Lost to grid:</b> available output minus actual output, at times when the NSW price was zero or above. Losses at negative prices are counted separately, as a commercial choice.</li>
+<li><b>Equipment available:</b> share of inverters or turbines the owner reported as available. Some owners report only on some days.</li>
+<li><b>Status:</b> Red if output vs peers in Aug–Oct is below 80, October is below 95, and there is equipment evidence (reported availability below 85%) or output is below 60. Amber if Aug–Oct is below 90, any of those months is below 60, or 12-month availability is below 85%. Farms with under 10 months of data, or no available-output series, are marked New / limited data.</li>
+<li><b>Estimated lost value:</b> the gap between what the farm made available and what it would make at its own good level (90th percentile month for solar, 75th for wind), priced at the NSW spot price the farm actually earned that month. It is a rough estimate. It leaves out contract prices and green certificates.</li>
+<li><b>Energy breakdown:</b> for each farm with an available-output series, over 12 months: delivered energy, plus energy lost to grid limits (price zero or above), plus energy lost when prices were negative, plus the gap to a typical NSW farm of the same type (what it could not make available compared with the peer median, summed over the year so month-to-month ups and downs cancel).</li>
+<li><b>Risk:</b> likelihood 1–5 from the number of the last 6 months below 80 vs peers (0, 1, 2, 3–4, 5–6). Consequence 1–5 from the yearly rate of the Aug–Oct gap value (under $0.25M, $0.5M, $1M, $2M, more), using the smaller of the gap to the farm's own good level and to a typical farm. High is a score of 15 or more, Medium 8–14.</li>
+<li><b>Weather-adjusted output:</b> each hour, the farm's available output is matched to modelled sunshine (solar) or wind speed at 100 m (wind) at the site, from Open-Meteo. The farm's own good curve is the 90th percentile of its output at each weather level over the 12 months. Expected output is that curve at the hour's weather. The result is scaled so the middle rated farm of the same type, in the same period, is 100. Because each farm is compared with itself, weather, site and design cancel out, so a low value points to equipment problems. Limits: the weather is modelled, not measured at the site; 17 farms are placed at their nearest town; and a fault that lasts nearly all year lowers the farm's own curve, so it can hide part of the problem.</li>
+<li><b>Data confidence:</b> High if the farm has an available-output series and reported equipment on 300 days or more; Medium for 90 days or more; otherwise Low.</li>
+<li><b>Source and credit:</b> data from the Australian Energy Market Operator (AEMO), used under AEMO's copyright permissions with attribution. Weather data by Open-Meteo.com (CC BY 4.0). Farm coordinates from the OpenElectricity station list. Analysis and any errors are the author's own.</li>
+</ul>
+</details>
+</div>
+
+<script>
+window.RM = {
+  sel: 'FINLYSF1',
+  fmt(v, t) {
+    if (v === null || v === undefined || v === '' || Number.isNaN(+v)) return '—';
+    v = +v;
+    if (t === 'pct') return Math.round(v) + '%';
+    if (t === 'pct1') return d3.format('.1f')(v) + '%';
+    if (t === 'idx') return String(Math.round(v));
+    if (t === 'aud') return '$' + d3.format('.3~s')(v).replace('G', 'B');
+    if (t === 'mwh') return d3.format(',.0f')(v) + ' MWh';
+    if (t === 'h') return d3.format('.1f')(v) + ' h';
+    if (t === 'n') return d3.format(',.0f')(v);
+    return String(v);
+  },
+  color(s) { return s === 'Red' ? 'var(--color-bad)' : s === 'Amber' ? 'var(--color-warn)' : s === 'Green' ? 'var(--color-ok)' : 'var(--color-fg-muted)'; },
+  order: { 'Red': 0, 'Amber': 1, 'Green': 2, 'New / limited data': 3 }
+};
+
+dash.calc('summary', {
+  inputs: ['farms'],
+  title: 'Fleet summary',
+  description: 'Farms by status, grid-limited farms, and the estimated lost output and value at Red farms in Aug–Oct 2026.',
+  fn: (farms) => {
+    const count = (s) => farms.filter((f) => f.status === s).length;
+    const red = farms.filter((f) => f.status === 'Red');
+    return [{
+      farms: farms.length,
+      red: count('Red'),
+      amber: count('Amber'),
+      green: count('Green'),
+      limited_data: count('New / limited data'),
+      grid_limited: farms.filter((f) => f.grid_limited === 'Yes').length,
+      red_shortfall_mwh: d3.sum(red, (f) => +f.shortfall_mwh || 0),
+      red_shortfall_aud: d3.sum(red, (f) => +f.shortfall_aud || 0)
+    }];
+  }
+});
+
+document.querySelectorAll('.rm-sw[data-i]').forEach((s) => { s.style.background = dash.colors[+s.dataset.i]; });
+
+dash.draw('fv', (el) => {
+  const d = dash.data(el.dataset.source);
+  if (d.status === 'loading') { el.textContent = '—'; return; }
+  el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+  let row;
+  if (el.dataset.where) {
+    const conds = el.dataset.where.split('&').map((p) => p.split('=').map(decodeURIComponent));
+    row = d.data.find((r) => conds.every(([k, v]) => String(r[k]) === v));
+  } else {
+    row = d.data[+(el.dataset.row || 0)];
+  }
+  el.textContent = RM.fmt(row ? row[el.dataset.field] : null, el.dataset.fmt);
+});
+
+dash.draw('matrix', (el) => {
+  const d = dash.data('farms');
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The farm data could not be loaded.' : '—'; return; }
+  const rows = d.data.filter((r) => r.status !== 'New / limited data' && r.peer_index_12m != null && r.grid_curtail_pct != null);
+  const W = el.clientWidth || 600, H = Math.max(300, Math.min(460, W * 0.62));
+  const m = { t: 14, r: 14, b: 46, l: 50 };
+  const x = d3.scaleLinear().domain([30, (d3.max(rows, (r) => +r.peer_index_12m) || 120) + 5]).range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, Math.max(45, (d3.max(rows, (r) => +r.grid_curtail_pct) || 0) + 3)]).range([H - m.b, m.t]);
+  const rad = d3.scaleSqrt().domain([0, 400]).range([2.5, 12]);
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Scatter chart of NSW solar and wind farms: output versus peers on the horizontal axis, share of output lost to grid limits on the vertical axis, coloured by status.');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(3, Math.floor(W / 90))).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((v) => v + '%').tickSizeOuter(0));
+  svg.append('line').attr('x1', x(100)).attr('x2', x(100)).attr('y1', m.t).attr('y2', H - m.b).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(20)).attr('y2', y(20)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  svg.append('text').attr('x', (m.l + W - m.r) / 2).attr('y', H - 8).attr('text-anchor', 'middle').text('Output vs peers, 12 months (100 = typical farm)');
+  svg.append('text').attr('transform', `translate(14,${(m.t + H - m.b) / 2}) rotate(-90)`).attr('text-anchor', 'middle').text('Lost to grid limits');
+  const q = [[m.l + 6, m.t + 12, 'start', 'Grid + equipment'], [W - m.r - 6, m.t + 12, 'end', 'Grid-limited'], [m.l + 6, H - m.b - 8, 'start', 'Below peers'], [W - m.r - 6, H - m.b - 8, 'end', 'Healthy']];
+  q.forEach(([qx, qy, a, t]) => svg.append('text').attr('x', qx).attr('y', qy).attr('text-anchor', a).style('font-weight', 500).text(t));
+  const tip = d3.select(el).append('div').attr('class', 'rm-tip').style('opacity', 0);
+  const sorted = rows.slice().sort((a, b) => b.cap_mw - a.cap_mw);
+  svg.append('g').selectAll('circle').data(sorted).join('circle')
+    .attr('cx', (r) => x(+r.peer_index_12m)).attr('cy', (r) => y(+r.grid_curtail_pct)).attr('r', (r) => rad(+r.cap_mw))
+    .style('fill', (r) => RM.color(r.status)).style('fill-opacity', 0.8).style('stroke', 'var(--color-bg)').style('stroke-width', 1)
+    .on('pointerenter pointermove', function (ev, r) {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('opacity', 1).selectAll('*').remove();
+      tip.append('div').style('font-weight', 600).text(r.station);
+      tip.append('div').text(`${r.fuel} · ${RM.fmt(r.cap_mw, 'n')} MW · ${r.status}`);
+      tip.append('div').text(`Output vs peers: ${RM.fmt(r.peer_index_12m, 'idx')}`);
+      tip.append('div').text(`Lost to grid: ${RM.fmt(r.grid_curtail_pct, 'pct')}`);
+      tip.append('div').text(`Equipment available: ${RM.fmt(r.equip_avail_pct, 'pct')}`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(px + 12, el.clientWidth - tw - 4) + 'px').style('top', Math.max(0, py - 10) + 'px');
+    })
+    .on('pointerleave', () => tip.style('opacity', 0));
+  const reds = rows.filter((r) => r.status === 'Red').sort((a, b) => b.grid_curtail_pct - a.grid_curtail_pct);
+  const placed = [];
+  reds.forEach((r) => {
+    let lx = x(+r.peer_index_12m) + rad(+r.cap_mw) + 4, ly = y(+r.grid_curtail_pct) + 4;
+    while (placed.some((p) => Math.abs(p[1] - ly) < 13 && Math.abs(p[0] - lx) < 110)) ly += 13;
+    placed.push([lx, ly]);
+    const name = r.station.replace(/ (Solar|Wind) Farm.*/, '');
+    const anchor = lx > W - 90 ? 'end' : 'start';
+    svg.append('text').attr('x', anchor === 'end' ? x(+r.peer_index_12m) - rad(+r.cap_mw) - 4 : lx).attr('y', ly).attr('text-anchor', anchor).style('fill', 'var(--color-fg)').text(name);
+  });
+});
+
+dash.draw('farmpick', (sel) => {
+  const d = dash.data('farms');
+  const rows = d.status === 'ok' ? d.data.slice().sort((a, b) => (RM.order[a.status] - RM.order[b.status]) || a.station.localeCompare(b.station)) : [];
+  sel.replaceChildren(...rows.map((r) => new Option(`${r.station} (${r.status})`, r.duid)));
+  if (rows.length && !rows.some((r) => r.duid === RM.sel)) RM.sel = rows[0].duid;
+  sel.value = RM.sel;
+  sel.onchange = () => { RM.sel = sel.value; dash.draw('trend'); dash.draw('trendname'); };
+});
+
+dash.draw('trendname', (el) => {
+  const d = dash.data('farms');
+  const r = d.status === 'ok' ? d.data.find((f) => f.duid === RM.sel) : null;
+  el.textContent = r ? r.station : '—';
+});
+
+dash.draw('trend', (el) => {
+  const d = dash.data('monthly');
+  if (d.status === 'loading') return;
+  el.classList.remove('dash-skeleton');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'The monthly data could not be loaded.' : '—'; return; }
+  const rows = d.data.filter((r) => r.duid === RM.sel).sort((a, b) => a.month.localeCompare(b.month));
+  if (!rows.length) { el.textContent = 'No monthly data for this farm.'; return; }
+  const W = el.clientWidth || 600, H = 300, m = { t: 14, r: 14, b: 34, l: 40 };
+  const months = rows.map((r) => r.month);
+  const x = d3.scalePoint().domain(months).range([m.l, W - m.r]).padding(0.3);
+  const ymax = Math.max(120, d3.max(rows, (r) => Math.max(+r.peer_index || 0, +r.equip_avail_pct || 0, +r.wx_index || 0)) + 10);
+  const y = d3.scaleLinear().domain([0, ymax]).range([H - m.b, m.t]);
+  const lab = (mo) => d3.utcFormat('%b %y')(new Date(mo + '-01T00:00:00Z'));
+  const every = W < 480 ? 3 : W < 700 ? 2 : 1;
+  const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', 'Line chart of monthly output versus peers and reported equipment availability for the selected farm.');
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickValues(months.filter((_, i) => i % every === 0)).tickFormat(lab).tickSizeOuter(0));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSizeOuter(0));
+  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(100)).attr('y2', y(100)).style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+  const series = [['peer_index', dash.colors[0]], ['equip_avail_pct', dash.colors[1]], ['wx_index', dash.colors[2]]];
+  series.forEach(([f, c]) => {
+    const ok = (r) => r[f] !== null && r[f] !== undefined;
+    svg.append('path').datum(rows).attr('fill', 'none').style('stroke', c).attr('stroke-width', 2)
+      .attr('d', d3.line().defined(ok).x((r) => x(r.month)).y((r) => y(+r[f])));
+    svg.append('g').selectAll('circle').data(rows.filter(ok)).join('circle').attr('cx', (r) => x(r.month)).attr('cy', (r) => y(+r[f])).attr('r', 3).style('fill', c);
+  });
+  const tip = d3.select(el).append('div').attr('class', 'rm-tip').style('opacity', 0);
+  const step = x.step();
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (r) => x(r.month) - step / 2).attr('width', step).attr('y', m.t).attr('height', H - m.b - m.t).style('fill', 'transparent')
+    .on('pointerenter pointermove', function (ev, r) {
+      const [px, py] = d3.pointer(ev, el);
+      tip.style('opacity', 1).selectAll('*').remove();
+      tip.append('div').style('font-weight', 600).text(lab(r.month));
+      tip.append('div').text(`Output vs peers: ${RM.fmt(r.peer_index, 'idx')}`);
+      tip.append('div').text(`Equipment available: ${RM.fmt(r.equip_avail_pct, 'pct')}`);
+      tip.append('div').text(`Weather-adjusted: ${RM.fmt(r.wx_index, 'idx')}`);
+      tip.append('div').text(`Curtailed: ${RM.fmt(r.curtail_pct, 'pct')}`);
+      const tw = tip.node().offsetWidth;
+      tip.style('left', Math.min(px + 12, el.clientWidth - tw - 4) + 'px').style('top', Math.max(0, py - 10) + 'px');
+    })
+    .on('pointerleave', () => tip.style('opacity', 0));
+});
+
+dash.draw('table', (tb) => {
+  const d = dash.data('farms');
+  tb.replaceChildren();
+  if (d.status !== 'ok') {
+    if (d.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 11; td.textContent = 'The farm data could not be loaded.'; }
+    return;
+  }
+  const rows = d.data.slice().sort((a, b) => (RM.order[a.status] - RM.order[b.status]) || ((a.peer_index_recent ?? 999) - (b.peer_index_recent ?? 999)));
+  rows.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.dataset.key = r.duid;
+    const cell = (txt, cls) => { const td = tr.insertCell(); td.textContent = txt; if (cls) td.className = cls; return td; };
+    cell(r.station);
+    cell(r.fuel);
+    cell(RM.fmt(r.cap_mw, 'n'), 'n');
+    const st = cell('');
+    const chip = document.createElement('span');
+    chip.className = 'rm-chip ' + ({ Red: 'red', Amber: 'amber', Green: 'green' }[r.status] || 'grey');
+    chip.textContent = r.status + (r.grid_limited === 'Yes' ? ' · grid' : '');
+    st.appendChild(chip);
+    cell(RM.fmt(r.peer_index_recent, 'idx'), 'n');
+    cell(RM.fmt(r.wx_index_recent, 'idx'), 'n');
+    cell(RM.fmt(r.equip_avail_recent_pct, 'pct'), 'n');
+    cell(RM.fmt(r.grid_curtail_pct, 'pct'), 'n');
+    cell(r.status === 'Red' || r.status === 'Amber' ? RM.fmt(r.shortfall_aud, 'aud') : '', 'n');
+    cell(r.risk_level);
+    cell(r.data_confidence);
+  });
+});
+</script>
+<script src="app.js"></script>

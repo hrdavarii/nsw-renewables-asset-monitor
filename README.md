@@ -9,7 +9,9 @@ It answers the questions an owner's asset manager asks every month:
 - Which farms carry the most risk, and what should be checked first?
 - Are O&M contractors keeping equipment available?
 
-**Dashboard:** https://claude.ai/artifact/YcQaVWL68qF92ZTWQPSrq8
+**Dashboard (web page, no sign-in):** https://hrdavarii.github.io/nsw-renewables-asset-monitor/
+
+**Dashboard (Claude version):** https://claude.ai/artifact/YcQaVWL68qF92ZTWQPSrq8
 
 Author: **Hamidreza (Hamid) Davari**, asset management and reliability engineer (CAMA2). Built with the help of an AI assistant (Claude). The method, checks and conclusions are reviewed by the author.
 
@@ -102,6 +104,8 @@ Results are written to `data/processed/`:
 
 Each JSON file is `{rows, meta}`; `meta` holds the inputs and the code that made it.
 
+The web page in `docs/index.html` is a static copy of the dashboard with these results built in (the October 2026 snapshot). It needs no server or sign-in. Rebuild it with `python3 scripts/build_html.py`. GitHub Pages serves it from the `docs/` folder.
+
 ## Repository layout
 
 ```
@@ -120,6 +124,9 @@ scripts/weather.py    hourly modelled sunshine and wind at each farm (Open-Meteo
 scripts/weather_adjust.py  weather-adjusted output per farm and month
 scripts/extend.py     energy breakdown, risk, data confidence, weather check, evidence, actions
 data/processed/       results
+scripts/build_html.py static web page of the dashboard
+dashboard/            page source for the web page (and d3, ISC licence)
+docs/index.html       the web page served by GitHub Pages
 ```
 
 ## Credits
