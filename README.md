@@ -24,6 +24,7 @@ Author: **Hamidreza (Hamid) Davari**, asset management and reliability engineer 
 | Estimated lost output at the 5 Red farms, Aug–Oct | 104,695 MWh, about $6.6M at NSW spot prices |
 | Energy not delivered, 59 rated farms, 12 months | 18.5% of expected: 7.9% grid limits, 6.7% below a typical farm, 3.9% at negative prices |
 | Farms losing 20% or more of output to grid limits | 10 |
+| Weather check, Aug–Oct | 4 of 5 Red farms confirmed after removing weather; 7 of 17 Amber farms look normal once weather and site are allowed for |
 
 Examples:
 
@@ -44,7 +45,8 @@ Causes are *likely*, not confirmed: the site's own fault records would confirm t
 5. **Lost value.** The gap between what the farm made available and its own good level (90th percentile month for solar, 75th for wind), summed over Aug–Oct so month-to-month ups and downs cancel, and priced at the NSW spot price the farm earned.
 6. **Energy breakdown.** Expected = delivered + grid loss + negative-price loss + the yearly gap to a typical farm.
 7. **Risk.** Likelihood (months below 80 in the last 6) × consequence (yearly value of the current gap), each scored 1–5.
-8. **Data confidence.** High, Medium or Low, by how complete the farm's availability reporting is.
+8. **Weather check.** Each hour, the farm's available output is matched to modelled sunshine (solar) or 100 m wind speed (wind) at the site, from Open-Meteo. The farm's own good curve is the 90th percentile of its output at each weather level over 12 months. Weather-adjusted output = available ÷ what that curve expects, scaled so the middle rated farm of the same type in the same period is 100. Because each farm is compared with itself, weather, site and design cancel out. Red and Amber farms are then marked Confirmed (under 85), Partly (85–94) or Not confirmed (95 or more).
+9. **Data confidence.** High, Medium or Low, by how complete the farm's availability reporting is.
 
 All rules are in the scripts, with comments at the top of each file.
 
@@ -71,14 +73,15 @@ All rules are in the scripts, with comments at the top of each file.
 - UIGF is a forecast of available output, not a measurement.
 - Reported equipment availability counts all unavailable equipment, including planned work, so it reads lower than contract availability. Some owners report only on some days.
 - Lost value uses spot prices only. It leaves out contract (PPA) prices and green certificates.
-- No site weather data is used yet. Adding irradiance and wind speed per site is the next improvement.
+- Weather is modelled (Open-Meteo historical forecast data), not measured at the site. 17 farms are placed at their nearest town, so their weather is approximate.
+- The weather check compares a farm with its own best hours. A fault that lasts nearly all year lowers that curve, so the check can understate a long-running problem (Finley still shows clearly).
 - Example targets (90, 20%, 95%) are illustrations, not contract terms. Proposed actions are suggestions, not real site actions.
 
 ---
 
 ## How to run
 
-Needs Python 3.11+, `curl` and `unzip`, about 1.9 GB of disk and 10 minutes.
+Needs Python 3.11+, `curl`, `unzip` and internet access (AEMO, Open-Meteo, GitHub), about 1.9 GB of disk and 12 minutes.
 
 ```bash
 pip install -r requirements.txt
@@ -89,7 +92,7 @@ Results are written to `data/processed/`:
 
 | File | What it holds |
 |---|---|
-| `farms.json` | One row per farm: status, output vs peers, availability, curtailment, energy breakdown, risk, data confidence |
+| `farms.json` | One row per farm: status, output vs peers, weather-adjusted output and weather check, availability, curtailment, energy breakdown, risk, data confidence |
 | `monthly.json` | One row per farm per month |
 | `evidence.json` | Public reports linked to findings |
 | `actions.json` | Proposed actions for Red farms, each linked to an ISO 55001 clause |
@@ -108,10 +111,13 @@ scripts/prices.py     NSW 5-minute prices
 scripts/analyse2.py   peer comparison, curtailment split, outage runs
 scripts/status.py     Red / Amber / Green and lost value
 scripts/build_data.py farms.json and monthly.json
-scripts/extend.py     energy breakdown, risk, data confidence, evidence, actions
+scripts/locations.py  farm coordinates (OpenElectricity list, else town lookup)
+scripts/weather.py    hourly modelled sunshine and wind at each farm (Open-Meteo)
+scripts/weather_adjust.py  weather-adjusted output per farm and month
+scripts/extend.py     energy breakdown, risk, data confidence, weather check, evidence, actions
 data/processed/       results
 ```
 
 ## Credits
 
-Data: Australian Energy Market Operator (AEMO), used under AEMO's copyright permissions with attribution. See `NOTICE.md`. Code: MIT licence.
+Data: Australian Energy Market Operator (AEMO), used under AEMO's copyright permissions with attribution. Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Farm coordinates from the [OpenElectricity](https://github.com/opennem/opennem) station list. See `NOTICE.md`. Code: MIT licence.

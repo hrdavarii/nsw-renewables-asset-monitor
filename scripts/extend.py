@@ -14,6 +14,7 @@ Adds to farms.json, per farm, 12 months Nov 2025 - Oct 2026:
     the farm's own good level and the gap to a typical farm, so a healthy farm is not penalised; score = L x C (High >= 15, Medium 8-14, Low < 8).
   Data confidence (ISO 55001:2024 7.6 Data and information): High = available-output series + >= 300 days of equipment reports,
     Medium = available-output series + >= 90 days, else Low.
+Adds a weather check from weather_adjust.py (see comment below).
 Also writes evidence.json (public reports that support or give context to a finding)
 and actions.json (proposed actions for the Red farms; suggestions, not real site actions).
 """
@@ -77,10 +78,48 @@ for row in rows:
     row.update({"risk_likelihood": lik, "risk_consequence": con, "risk_score": s,
                 "risk_level": "High" if s >= 15 else "Medium" if s >= 8 else "Low"})
 
+# Weather check (scripts/weather_adjust.py): scale each farm's weather-adjusted index so that the median
+# rated farm of the same type = 100 over the same period (12 months, Aug-Oct, or the month). Verdict for Red and Amber farms, Aug-Oct:
+# Confirmed < 85, Partly 85-95, Not confirmed >= 95 (weather, site or design explains the low peer score).
+wf = pd.read_csv("weather_farm.csv").set_index("duid")
+wm = pd.read_csv("weather_monthly.csv")
+fuel = {row["duid"]: row["fuel"] for row in rows}
+rated = [row["duid"] for row in rows if row["status"] != "New / limited data" and row["duid"] in wf.index]
+wr = wf.loc[rated].assign(fuel=[fuel[d] for d in rated])
+base = wr.groupby("fuel").wx_index_12m.median()
+base_recent = wr.groupby("fuel").wx_index_recent.median()
+wm["fuel"] = wm.duid.map(fuel)
+base_month = wm[wm.duid.isin(rated)].groupby(["fuel", "month"]).wx_index.median()
+loc = pd.read_csv("farm_locations.csv").set_index("duid")
+for row in rows:
+    d = row["duid"]
+    row["location_source"] = loc.loc[d, "loc_source"] if d in loc.index else None
+    if d in wf.index and not pd.isna(wf.loc[d, "wx_index_12m"]):
+        b = base[row["fuel"]]
+        row["wx_index_12m"] = r(wf.loc[d, "wx_index_12m"] / b * 100)
+        row["wx_index_recent"] = r(wf.loc[d, "wx_index_recent"] / base_recent[row["fuel"]] * 100)
+    else:
+        row["wx_index_12m"] = row["wx_index_recent"] = None
+    v = row["wx_index_recent"]
+    row["weather_check"] = (None if row["status"] not in ("Red", "Amber") or v is None else
+                            "Confirmed" if v < 85 else "Partly" if v < 95 else "Not confirmed")
+monthly = json.load(open("out/monthly.json"))
+wmi = {(x.duid, x.month): x.wx_index for x in wm.itertuples()}
+for mr in monthly["rows"]:
+    v = wmi.get((mr["duid"], mr["month"]))
+    mr["wx_index"] = None if v is None or pd.isna(v) else r(v / base_month[(mr["fuel"], mr["month"])] * 100)
+monthly["meta"] = [mt for mt in monthly["meta"] if mt.get("type") != "code"] + [
+    {"label": p.name, "value": p.read_text(), "type": "code", "lang": "python"}
+    for p in [HERE / "build_data.py", HERE / "weather.py", HERE / "weather_adjust.py", HERE / "extend.py"]]
+json.dump(monthly, open("out/monthly.json", "w"))
+
 code = [{"label": p.name, "value": p.read_text(), "type": "code", "lang": "python"}
         for p in [HERE / "extract.py", HERE / "extract2.py", HERE / "analyse2.py", HERE / "status.py",
-                  HERE / "build_data.py", HERE / "extend.py"]]
-farms["meta"] = [mt for mt in farms["meta"] if mt.get("type") != "code"] + code
+                  HERE / "build_data.py", HERE / "locations.py", HERE / "weather.py", HERE / "weather_adjust.py",
+                  HERE / "extend.py"]]
+farms["meta"] = [mt for mt in farms["meta"] if mt.get("type") != "code" and mt.get("label") != "Weather"] + [
+    {"label": "Weather", "value": "Hourly modelled sunshine (GHI) and 100 m wind speed at each farm from Open-Meteo's Historical Forecast API (open-meteo.com, CC BY 4.0). Farm locations: OpenElectricity station list, or the AEMO register town via Open-Meteo geocoding."}]
+farms["meta"] = farms["meta"] + code
 json.dump(farms, open("out/farms.json", "w"))
 
 ev = [

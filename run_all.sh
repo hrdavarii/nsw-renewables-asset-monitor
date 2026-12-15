@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Full pipeline: download AEMO data, filter to NSW solar and wind farms, analyse, and write data/processed/*.json
-# Needs Python 3.11+ (pip install -r requirements.txt), curl and unzip. Takes about 10 minutes and 1.9 GB of disk.
+# Needs Python 3.11+ (pip install -r requirements.txt), curl, unzip and internet access. Takes about 12 minutes and 1.9 GB of disk.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$ROOT/work" && cd "$ROOT/work"
@@ -22,6 +22,9 @@ python3 "$S/prices.py"
 # 3. Analysis
 python3 "$S/analyse2.py" > analyse.log
 python3 "$S/status.py" > status.log
+python3 "$S/locations.py" > locations.log
+python3 "$S/weather.py" > weather.log
+python3 "$S/weather_adjust.py" > weather_adjust.log
 python3 "$S/build_data.py" > build.log
 python3 "$S/extend.py" > extend.log
 
