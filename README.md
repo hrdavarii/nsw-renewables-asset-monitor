@@ -85,8 +85,11 @@ Needs Python 3.11+, `curl`, `unzip` and internet access (AEMO, Open-Meteo, GitHu
 
 ```bash
 pip install -r requirements.txt
-bash run_all.sh
+bash run_all.sh            # 12 months ending Oct 2026 (the published results)
+bash run_all.sh 2026-11    # or any later month: the 12 months ending there
 ```
+
+The window is set in one place, `scripts/period.py`. AEMO publishes each month's archive about 10–11 days after the month ends, so the analysis can be rolled forward every month.
 
 Results are written to `data/processed/`:
 
@@ -103,6 +106,7 @@ Each JSON file is `{rows, meta}`; `meta` holds the inputs and the code that made
 
 ```
 run_all.sh            full pipeline
+scripts/period.py     the 12-month window (END_MONTH)
 scripts/download.sh   fetch AEMO monthly archive files
 scripts/meta.py       list NSW solar and wind units with capacity
 scripts/extract.py    filter 5-minute output to those units

@@ -1,4 +1,5 @@
 """Build the NSW 5-minute price series (price.parquet) from the monthly DISPATCHPRICE files in ./raw."""
+import period as P
 import glob
 import io
 import zipfile
@@ -6,7 +7,7 @@ import duckdb
 import pandas as pd
 
 frames = []
-for f in sorted(glob.glob("raw/DISPATCHPRICE_*.zip")):
+for f in sorted(f"raw/DISPATCHPRICE_{m.replace('-', '')}.zip" for m in P.MONTHS):
     with zipfile.ZipFile(f) as z:
         text = z.read(z.namelist()[0]).decode()
     lines = text.splitlines()

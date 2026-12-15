@@ -1,4 +1,4 @@
-"""Asset-manager view of NSW solar and wind farms, Nov 2025 - Oct 2026.
+"""Asset-manager view of NSW solar and wind farms over the 12-month window in period.py.
 
 Energy chain per farm:
   available energy (UIGF: what the farm could make, given weather and its own equipment)
@@ -11,6 +11,7 @@ Equipment KPIs:
     median is > 30% (solar only 10:00-15:00 NEM time), at least 1 h (solar) or 3 h (wind).
   - Peer ratio: available capacity factor / median of same-fuel farms (site, design and equipment together).
 """
+import period as P
 import duckdb
 import numpy as np
 import pandas as pd
@@ -125,7 +126,7 @@ annual["curt_pct"] = annual["curt_mwh"] / annual["avail_mwh"]
 annual["curt_econ_pct"] = annual["curt_econ_mwh"] / annual["avail_mwh"]
 annual["curt_grid_pct"] = annual["curt_pct"] - annual["curt_econ_pct"]
 
-recent = ["2026-08", "2026-09", "2026-10"]
+recent = P.RECENT
 r = (monthly.assign(recent=monthly.month.isin(recent)).groupby(["duid", "recent"])["ratio"].mean()
      .unstack())
 r.columns = ["ratio_early", "ratio_recent"]

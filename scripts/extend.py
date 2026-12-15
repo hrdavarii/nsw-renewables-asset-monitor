@@ -1,6 +1,6 @@
 """Asset-management layer on top of the fleet results (ISO 55001 view).
 
-Adds to farms.json, per farm, 12 months Nov 2025 - Oct 2026:
+Adds to farms.json, per farm, over the 12-month window in period.py:
   Energy loss breakdown (MWh):
     expected    = actual + grid loss + price loss + below-typical gap
     below typical = max(sum over 12 months of (peer median available CF x capacity x hours) - available energy, 0):
@@ -10,7 +10,7 @@ Adds to farms.json, per farm, 12 months Nov 2025 - Oct 2026:
     price       = curtailment while the NSW price was < 0
   Values (AUD): gap and grid loss priced at the farm's own realised NSW spot price (negative prices as 0).
   Risk (ISO 55001:2024 6.1): likelihood 1-5 from months below 80 vs peers in the last 6 months,
-    consequence 1-5 from the Aug-Oct gap value x 4 (annual rate), taking the smaller of the gap to
+    consequence 1-5 from the recent 3-month gap value x 4 (annual rate), taking the smaller of the gap to
     the farm's own good level and the gap to a typical farm, so a healthy farm is not penalised; score = L x C (High >= 15, Medium 8-14, Low < 8).
   Data confidence (ISO 55001:2024 7.6 Data and information): High = available-output series + >= 300 days of equipment reports,
     Medium = available-output series + >= 90 days, else Low.
@@ -18,6 +18,7 @@ Adds a weather check from weather_adjust.py (see comment below).
 Also writes evidence.json (public reports that support or give context to a finding)
 and actions.json (proposed actions for the Red farms; suggestions, not real site actions).
 """
+import period as P
 import json
 import math
 import pathlib
@@ -34,7 +35,7 @@ def r(x, n=0):
     return None if x is None or (isinstance(x, float) and math.isnan(x)) else round(float(x), n)
 
 
-last6 = ["2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10"]
+last6 = P.LAST6
 for row in rows:
     d = row["duid"]
     x = a.loc[d]
@@ -70,7 +71,7 @@ for row in rows:
     })
     below = int((mm[mm.month.isin(last6)].ratio < 0.8).sum())
     lik = 1 if below == 0 else 2 if below == 1 else 3 if below == 2 else 4 if below <= 4 else 5
-    win = mm[mm.month.isin(["2026-08", "2026-09", "2026-10"])]
+    win = mm[mm.month.isin(P.RECENT)]
     typ_gap_aud = max(((win.peer_acf * win.cap * win.hours - win.avail_mwh) * win.price).sum(), 0)
     v = min(0 if pd.isna(x.short_aud) else x.short_aud, typ_gap_aud) * 4
     con = 1 if v < 250e3 else 2 if v < 500e3 else 3 if v < 1e6 else 4 if v < 2e6 else 5
@@ -79,7 +80,7 @@ for row in rows:
                 "risk_level": "High" if s >= 15 else "Medium" if s >= 8 else "Low"})
 
 # Weather check (scripts/weather_adjust.py): scale each farm's weather-adjusted index so that the median
-# rated farm of the same type = 100 over the same period (12 months, Aug-Oct, or the month). Verdict for Red and Amber farms, Aug-Oct:
+# rated farm of the same type = 100 over the same period (12 months, recent 3 months, or the month). Verdict for Red and Amber farms, recent 3 months:
 # Confirmed < 85, Partly 85-95, Not confirmed >= 95 (weather, site or design explains the low peer score).
 wf = pd.read_csv("weather_farm.csv").set_index("duid")
 wm = pd.read_csv("weather_monthly.csv")

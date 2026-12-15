@@ -1,4 +1,5 @@
 """Package results for the dashboard: farms.json and monthly.json, each {rows, meta} with the pipeline code."""
+import period as P
 import json
 import math
 import pathlib
@@ -18,7 +19,7 @@ for d, n in {"NEWENSF1": "New England Solar Farm 1", "NEWENSF2": "New England So
              "GULLRWF1": "Gullen Range Wind Farm 1", "GULLRWF2": "Gullen Range Wind Farm 2"}.items():
     a.loc[a.duid == d, "station"] = n
 
-rec = o[o.start_ts >= "2026-08-01"]
+rec = o[o.start_ts >= P.RECENT_START]
 ro = rec.groupby("duid").agg(out_hours_recent=("hours", "sum"), out_events_recent=("hours", "size")).reset_index()
 lg = rec.sort_values(["hours", "start_ts"], ascending=[False, True]).groupby("duid").head(1)[["duid", "hours", "start_ts"]].rename(
     columns={"hours": "longest_recent_h", "start_ts": "longest_recent_start"})
@@ -57,7 +58,7 @@ for x in m.sort_values(["duid", "month"]).itertuples():
 
 code = [{"label": p.name, "value": p.read_text(), "type": "code", "lang": "python"}
         for p in [HERE / "extract.py", HERE / "extract2.py", HERE / "analyse2.py", HERE / "status.py", HERE / "build_data.py"]]
-inputs = [{"label": "Input", "value": "AEMO MMSDM monthly archive, Nov 2025 - Oct 2026 (nemweb.com.au): "
+inputs = [{"label": "Input", "value": "AEMO MMSDM monthly archive, " + P.WINDOW_LABEL + " (nemweb.com.au): "
            "DISPATCH_UNIT_SCADA, DISPATCHLOAD, INTERMITTENT_CLUSTER_AVAIL, DISPATCHPRICE, DUDETAIL, DUDETAILSUMMARY, DUALLOC, GENUNITS, STATION"},
           {"label": "Units", "value": "NSW1 region generators whose energy source is Solar or Wind, capacity above 5 MW; capacity = MAXCAPACITY"}]
 pathlib.Path("out").mkdir(exist_ok=True)

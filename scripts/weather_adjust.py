@@ -9,6 +9,7 @@ Because the curve is the farm's own, weather, site and design (fixed vs tracking
 what is left is mostly equipment availability and derating. 100 = the farm's own good level.
 Writes weather_monthly.csv and weather_farm.csv.
 """
+import period as P
 import duckdb
 import numpy as np
 import pandas as pd
@@ -49,7 +50,7 @@ mon = e.groupby(["duid", "month"]).agg(avail=("anorm", "sum"), expected=("expect
 mon["wx_index"] = 100 * mon.avail / mon.expected
 mon.to_csv("weather_monthly.csv", index=False)
 
-recent = ["2026-08", "2026-09", "2026-10"]
+recent = P.RECENT
 f = mon.groupby("duid")[["avail", "expected"]].sum()
 r = mon[mon.month.isin(recent)].groupby("duid")[["avail", "expected"]].sum()
 farm = pd.DataFrame({"wx_index_12m": 100 * f.avail / f.expected, "wx_index_recent": 100 * r.avail / r.expected}).reset_index()

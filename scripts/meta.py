@@ -1,4 +1,5 @@
 """Build a list of NSW solar and wind generating units from AEMO registration tables."""
+import period as P
 import io
 import sys
 import zipfile
@@ -9,7 +10,7 @@ OUT = sys.argv[2]
 
 
 def load(name):
-    with zipfile.ZipFile(f"{RAW}/{name}_202610.zip") as z:
+    with zipfile.ZipFile(f"{RAW}/{name}_{P.YYYYMM}.zip") as z:
         text = z.read(z.namelist()[0]).decode("utf-8", "replace")
     lines = text.splitlines()
     header = next(l for l in lines if l.startswith("I,"))
@@ -21,7 +22,7 @@ def load(name):
 dus = load("DUDETAILSUMMARY")
 dus["END_DATE"] = pd.to_datetime(dus["END_DATE"])
 dus["START_DATE"] = pd.to_datetime(dus["START_DATE"])
-cur = dus[dus["END_DATE"] > "2026-10-01"].sort_values("START_DATE").groupby("DUID").tail(1)
+cur = dus[dus["END_DATE"] > P.LAST + "-01"].sort_values("START_DATE").groupby("DUID").tail(1)
 cur = cur[(cur["REGIONID"] == "NSW1") & (cur["DISPATCHTYPE"] == "GENERATOR")]
 
 dud = load("DUDETAIL")

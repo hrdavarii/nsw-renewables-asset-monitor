@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Download 12 months (Nov 2025 - Oct 2026) of AEMO MMSDM monthly archive files into ./raw
+# Download the 12-month window (END_MONTH, see scripts/period.py) of AEMO MMSDM monthly archive files into ./raw
 # Source: https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/  (about 1.9 GB in total)
 set -euo pipefail
+HERE=$(cd "$(dirname "$0")" && pwd)
+MONTHS=$(python3 "$HERE/period.py")
+LAST=${MONTHS##* }
 mkdir -p raw && cd raw
 BASE=https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM
-MONTHS="2025:11 2025:12 2026:01 2026:02 2026:03 2026:04 2026:05 2026:06 2026:07 2026:08 2026:09 2026:10"
 
 get() {  # get <year> <month> <AEMO table> <local name>
   local y=$1 m=$2 t=$3 n=$4
@@ -14,7 +16,7 @@ get() {  # get <year> <month> <AEMO table> <local name>
 }
 
 # Unit registration tables (latest month only)
-for t in DUDETAILSUMMARY GENUNITS DUALLOC STATION DUDETAIL; do get 2026 10 $t $t; done
+for t in DUDETAILSUMMARY GENUNITS DUALLOC STATION DUDETAIL; do get ${LAST%:*} ${LAST#*:} $t $t; done
 
 # Monthly tables
 for ym in $MONTHS; do

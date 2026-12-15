@@ -1,8 +1,9 @@
-"""Hourly modelled weather at each farm, Nov 2025 - Oct 2026, from Open-Meteo's Historical Forecast API
+"""Hourly modelled weather at each farm over the window in period.py, from Open-Meteo's Historical Forecast API
 (https://open-meteo.com, data CC BY 4.0). Variables: shortwave_radiation (W/m2, mean of the past hour)
 and wind_speed_100m (m/s). Times are in Australia/Brisbane (UTC+10), the same clock as the NEM.
 Writes weather.parquet: duid, ts (hour ending), ghi, wind100.
 """
+import period as P
 import json
 import sys
 import time
@@ -10,7 +11,7 @@ import urllib.request
 import duckdb
 import pandas as pd
 
-START, END = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else ("2025-11-01", "2026-10-31")
+START, END = (sys.argv[1], sys.argv[2]) if len(sys.argv) > 2 else (P.START_DATE, P.END_DATE)
 API = "https://historical-forecast-api.open-meteo.com/v1/forecast"
 loc = pd.read_csv("farm_locations.csv").dropna(subset=["lat"])
 loc["key"] = loc.lat.round(3).astype(str) + "," + loc.lon.round(3).astype(str)
