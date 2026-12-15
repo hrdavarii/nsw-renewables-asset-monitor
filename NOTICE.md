@@ -1,0 +1,13 @@
+# Data source and credit
+
+The input data comes from the **Australian Energy Market Operator (AEMO)**, MMSDM monthly archive on NEMWeb:
+https://nemweb.com.au/Data_Archive/Wholesale_Electricity/MMSDM/
+
+AEMO gives general permission to use AEMO material for any purpose with accurate and appropriate attribution of the material and of AEMO as its author:
+https://aemo.com.au/privacy-and-legal-notices/copyright-permissions
+
+The files in `data/processed/` are **derived** from AEMO data by the scripts in this repository. The calculations, ratings and opinions are the author's, not AEMO's. Raw AEMO files are not stored here; `scripts/download.sh` fetches them.
+
+`data/processed/evidence.json` lists public news and analyst reports with links. Their content belongs to their publishers.
+
+`data/processed/actions.json` contains **proposed** actions written from the analysis. They are not real actions at any site.

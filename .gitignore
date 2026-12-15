@@ -1,0 +1,4 @@
+work/
+raw/
+*.parquet
+__pycache__/
